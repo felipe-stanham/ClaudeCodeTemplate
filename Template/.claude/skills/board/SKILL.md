@@ -14,7 +14,7 @@ python3 .claude/skills/board/board.py --open             # this repo
 python3 .claude/skills/board/board.py ~/a ~/b --open     # several repos
 python3 .claude/skills/board/board.py ~/code --open      # every repo using the template under a folder (3 levels)
 python3 .claude/skills/board/board.py --open --watch     # rewrite every 30 s; the open page reloads itself
-python3 .claude/skills/board/board.py --check            # validate only: exit 1 on unreadable files or contradictions
+python3 .claude/skills/board/board.py --check            # the board as text; exit 1 on unreadable files or contradictions
 ```
 
 ## Where each fact comes from
@@ -72,10 +72,19 @@ or deploy dates go in the body, never in `status`.
 
 ## Steps
 
-1. Run the script with the repos the user asked about (none = this repo) and `--open`. In a session
-   without a browser (cloud, SSH), run it without `--open` and give the user the path it prints.
-2. Summarize in a few lines: what needs the user's input, what is ready to promote or to code, what is
-   waiting for `tst` or `main`, and every contradiction.
+1. **Start the page, kept current.** With the repos the user asked about (none = this repo), run
+   `python3 .claude/skills/board/board.py <repos> --open --watch` **in the background** (the Bash tool's
+   background mode), so the session stays free: the page is rewritten every 30 s and the open tab reloads
+   itself. It stops when the session ends, or when the user asks you to stop it.
+   - Already running? Check first with `ps -eo pid,args | grep "[b]oard.py.*--watch"` (it shows the repos
+     each watcher covers). If one covers the same repos, do not start another — the open tab is already
+     refreshing. If the user asks for other repos, or to stop, `kill <pid>` and start a new one if needed.
+   - No browser (a cloud or SSH session): run it once, without `--open` or `--watch`, and give the user
+     the path it prints.
+2. **Summarize** from `python3 .claude/skills/board/board.py <repos> --check`, which prints the same board
+   as text: in a few lines, what needs the user's input, what is ready to promote or to code, what is
+   waiting for `tst` or `main`, and every contradiction. (Its exit code 1 only means there are problems
+   to list.)
 3. Offer to fix a contradiction, never fix it from here: statuses and INDEX entries change on `dev`
    (the planning checkout), branches through the Promotion Flow.
 

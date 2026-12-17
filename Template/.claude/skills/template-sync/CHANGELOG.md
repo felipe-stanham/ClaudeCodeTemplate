@@ -9,6 +9,13 @@ heading per release, matching line 1 of `CLAUDE.md`.
 
 ---
 
+## 1.4.2 — 2026-12-17
+
+- **`board` skill keeps the page current:** it now starts the board with `--open --watch` in the
+  background, so the open tab refreshes every 30 s while the session lasts, and it does not start a
+  second watcher for the same repos. `--check` also prints the board as text, which the skill uses to
+  summarize what needs your input, what is ready and what is waiting for `tst` or `main`.
+
 ## 1.4.1 — 2026-12-17
 
 - **Agents README:** the "When invoked" column now uses the Execution Loop's own step numbers from
