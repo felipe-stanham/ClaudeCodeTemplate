@@ -1,4 +1,4 @@
-<!-- TEMPLATE VERSION: 1.4.0 -->
+<!-- TEMPLATE VERSION: 1.4.1 -->
 <!-- DO NOT EDIT — managed by ClaudeCodeTemplate -->
 <!-- Project-specific instructions go in docs/SYSTEM.md -->
 
