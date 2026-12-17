@@ -59,6 +59,7 @@ KNOWN_SKILLS = {
     "system-map": ("in a task", "Generates the system map from the code and adds it as an invariant (<code>build.py --check</code>)."),
     "deployment-process": ("when deploying", "Deploys to a target in <code>docs/local/deployment.md</code> and logs it in <code>DEPLOYMENTS.md</code>. A seed: the project adapts it."),
     "template-sync": ("dev, clean tree", "Pulls the latest template and repairs incomplete upgrades."),
+    "board": ("any checkout", "Read-only HTML board of every pitch, task and project, across repos, from their front-matter status, branches and merges. Contradictions first."),
     "share": ("when publishing", "Static HTML mini-site from the project docs (<code>docs/shares/&lt;name&gt;</code>)."),
 }
 # Which lifecycle group draws each skill in fig_overview (planning skills vs the rest).
@@ -225,6 +226,14 @@ def collect(root: Path) -> tuple[dict, list[str]]:
 
     # Docs templates (pattern 2): listed, not drawn.
     doc_templates = [p.name for p in tracked_files(root, f"{T}/docs/templates")]
+
+    # Status lives in front-matter and merges are --no-ff: fig_loop and fig_lifecycle say so (pattern 3).
+    status_sec = section(claude, "Work Artifacts")
+    if "### Status" not in status_sec or "status: in-progress" not in loop:
+        problems.append("CLAUDE.md no longer keeps work-item status in front-matter: update fig_loop (Ready, Merge), "
+                        "fig_lifecycle (Archived) and the lifecycle caption in map/sections.py.")
+    if "--no-ff" not in section(claude, "Branching Strategy"):
+        problems.append("CLAUDE.md's Promotion Flow no longer merges with --no-ff: update fig_loop's Merge box.")
 
     # Promotion triggers: the map says there are four (pattern 3).
     wa = section(claude, "Work Artifacts")

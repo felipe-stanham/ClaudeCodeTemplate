@@ -13,7 +13,7 @@
 <text x="350" y="83" class="sub" text-anchor="start" font-size="12">every 24 h at most · 2 s cap</text>
 <rect x="680" y="30" width="260" height="84" rx="4" class="n-store"/>
 <text x="690" y="50" class="ttl" text-anchor="start" font-size="13.5">Session context</text>
-<text x="690" y="67" class="sub" text-anchor="start" font-size="12">version in use (v1.3.0)</text>
+<text x="690" y="67" class="sub" text-anchor="start" font-size="12">version in use (v1.4.0)</text>
 <text x="690" y="83" class="sub" text-anchor="start" font-size="12">+ release notes if behind</text>
 <rect x="1010" y="30" width="266" height="84" rx="4" class="n-ext"/>
 <text x="1020" y="50" class="ttl" text-anchor="start" font-size="13.5">You</text>
@@ -28,7 +28,7 @@
 <rect x="680" y="196" width="260" height="120" rx="4" class="n-store"/>
 <text x="690" y="216" class="ttl" text-anchor="start" font-size="13.5">Replaced (template-owned)</text>
 <text x="690" y="233" class="sub m" text-anchor="start" font-size="11.5">CLAUDE.md</text>
-<text x="690" y="249" class="sub" text-anchor="start" font-size="12">50 files in the manifest</text>
+<text x="690" y="249" class="sub" text-anchor="start" font-size="12">52 files in the manifest</text>
 <text x="690" y="265" class="sub m" text-anchor="start" font-size="11.5">hooks/*/template/</text>
 <text x="690" y="281" class="sub" text-anchor="start" font-size="12">settings: only its hooks</text>
 <rect x="1010" y="196" width="266" height="120" rx="4" class="n-store"/>

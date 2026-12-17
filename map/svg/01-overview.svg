@@ -14,7 +14,7 @@
 <text x="278" y="122" class="fr-t" text-anchor="start" font-size="13.5">Your project</text>
 <rect x="296" y="140" width="270" height="72" rx="4" class="n-store"/>
 <text x="306" y="160" class="ttl m" text-anchor="start" font-size="13.5">CLAUDE.md</text>
-<text x="306" y="177" class="sub" text-anchor="start" font-size="12">the rules · v1.3.0</text>
+<text x="306" y="177" class="sub" text-anchor="start" font-size="12">the rules · v1.4.0</text>
 <text x="306" y="193" class="sub" text-anchor="start" font-size="12">replaced by template-sync</text>
 <rect x="296" y="240" width="270" height="104" rx="4" class="n-store"/>
 <text x="306" y="260" class="ttl" text-anchor="start" font-size="13.5">Project docs</text>
@@ -33,10 +33,10 @@
 <text x="650" y="177" class="sub" text-anchor="start" font-size="12">plans and orchestrates;</text>
 <text x="650" y="193" class="sub" text-anchor="start" font-size="12">writes no production code</text>
 <rect x="640" y="244" width="290" height="112" rx="4" class="n-proc"/>
-<text x="650" y="264" class="ttl" text-anchor="start" font-size="13.5">Skills (9)</text>
+<text x="650" y="264" class="ttl" text-anchor="start" font-size="13.5">Skills (10)</text>
 <text x="650" y="281" class="sub m" text-anchor="start" font-size="11.5">pitch · task · spec · glossary</text>
-<text x="650" y="297" class="sub m" text-anchor="start" font-size="11.5">arch-check · deployment-process · share</text>
-<text x="650" y="313" class="sub m" text-anchor="start" font-size="11.5">system-map · template-sync</text>
+<text x="650" y="297" class="sub m" text-anchor="start" font-size="11.5">arch-check · board · deployment-process</text>
+<text x="650" y="313" class="sub m" text-anchor="start" font-size="11.5">share · system-map · template-sync</text>
 <rect x="640" y="388" width="290" height="104" rx="4" class="n-proc"/>
 <text x="650" y="408" class="ttl" text-anchor="start" font-size="13.5">Agents (5)</text>
 <text x="650" y="425" class="sub m" text-anchor="start" font-size="11.5">code-reviewer · doc-updater</text>

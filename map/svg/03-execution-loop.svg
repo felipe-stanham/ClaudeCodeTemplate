@@ -7,7 +7,7 @@
 <text x="34" y="230" class="ttl" text-anchor="start" font-size="13.5">1 · Ready</text>
 <text x="34" y="247" class="sub" text-anchor="start" font-size="12">main session</text>
 <text x="34" y="263" class="sub" text-anchor="start" font-size="12">Definition of Ready</text>
-<text x="34" y="279" class="sub m" text-anchor="start" font-size="11.5">[IN PROGRESS] on dev</text>
+<text x="34" y="279" class="sub m" text-anchor="start" font-size="11.5">status: in-progress</text>
 <rect x="206" y="210" width="160" height="100" rx="4" class="n-proc"/>
 <text x="216" y="230" class="ttl" text-anchor="start" font-size="13.5">2 · Implement</text>
 <text x="216" y="247" class="sub m" text-anchor="start" font-size="11.5">implementer</text>
@@ -40,8 +40,8 @@
 <polyline points="912,250 934,250" class="e-main" fill="none" marker-end="url(#f-03-execution-loop-a-main)"/>
 <rect x="1116" y="210" width="160" height="100" rx="4" class="n-store"/>
 <text x="1126" y="230" class="ttl" text-anchor="start" font-size="13.5">8 · Merge</text>
-<text x="1126" y="247" class="sub" text-anchor="start" font-size="12">merge into dev</text>
-<text x="1126" y="263" class="sub m" text-anchor="start" font-size="11.5">[DONE] + TESTS.md</text>
+<text x="1126" y="247" class="sub" text-anchor="start" font-size="12">merge --no-ff into dev</text>
+<text x="1126" y="263" class="sub" text-anchor="start" font-size="12">status done · TESTS.md</text>
 <text x="1126" y="279" class="sub" text-anchor="start" font-size="12">remove the worktree</text>
 <polyline points="1094,250 1116,250" class="e-main" fill="none" marker-end="url(#f-03-execution-loop-a-main)"/>
 <polyline points="468,310 468,350" class="e-fail" fill="none"/>

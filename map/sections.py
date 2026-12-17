@@ -55,8 +55,9 @@ def build_sections(F: dict):
             FIG(figures.fig_lifecycle(F),
                 "A pitch ends as a task, a project, or archived. A task becomes a project when any of the 4 "
                 "triggers fires: more than 3 scopes, more than one subsystem, a data model change, or a new "
-                "external service. After the merge into dev, the item is marked [DONE] and its critical "
-                "tests are promoted into TESTS.md."),
+                "external service. Each item keeps its status in its front-matter (status: draft, ready, open, "
+                "in-progress, done…). After the --no-ff merge into dev it is set to done, and its critical tests "
+                "are promoted into TESTS.md."),
             H3("Definition of Ready: what a task or scope needs before the implementer"),
             CHIPS(["Goal", "Touches", "Tasks", "Acceptance Criteria", "OUT of scope / No-gos",
                    "no Open Questions"]),

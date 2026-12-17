@@ -1,6 +1,18 @@
+---
+id: T-xxxx
+type: task
+title: Task Name
+status: open
+created: YYYY-MM-DD
+origin:
+promoted_to:
+---
+<!-- Front-matter: the only place the status lives. One-line `key: value` pairs only.
+     status: open → in-progress → done (or promoted / superseded); changed on `dev` by the main session.
+     origin: I-xxxx if the task came from a pitch, else empty. promoted_to: P-xxxx if it outgrew a task. -->
+
 # T-xxxx: [Task Name]
 
-**Created:** YYYY-MM-DD | **Status:** [ ] Not Started | **Origin pitch:** [I-xxxx](../Pitches/I-xxxx.md) *(or "none")*
 **Branch:** `task-T-xxxx-short-description` | **Base:** `dev` *(`main` or `tst` for a hotfix)*
 
 > **Definition of Ready** (see CLAUDE.md): every section below is filled in and Open Questions is

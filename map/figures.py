@@ -109,7 +109,7 @@ def fig_lifecycle(F: dict) -> Fig:
 
     f.box(16, 140, 110, 56, "Idea", ["or a change"], "ext")
     f.box(180, 124, 180, 88, "Pitch", ["`docs/Pitches/I-xxxx.md", "skill pitch"], "store")
-    f.box(180, 250, 180, 56, "Archived", ["[ARCHIVED] in INDEX"], "off")
+    f.box(180, 250, 180, 56, "Archived", ["`status: archived"], "off")
     f.box(440, 84, 190, 88, "Task", ["`docs/Tasks/T-xxxx.md", "skill task"], "store")
     f.box(440, 216, 190, 104, "Project", ["`docs/Projects/P-xxxx.md", "+ spec package", "skill spec"], "store")
     f.box(700, 110, 260, 150, "Execution Loop",
@@ -141,9 +141,9 @@ def fig_loop(F: dict) -> Fig:
             "each one, the rework when review or test fails, and the BLOCKED path.")
     num = {s: n for n, s in F["steps"]}
     text = {
-        "Ready": ["main session", "Definition of Ready", "`[IN PROGRESS] on dev"],
+        "Ready": ["main session", "Definition of Ready", "`status: in-progress"],
         "Commit": ["main session", "code + tests + docs", "push: gates 01 and 05"],
-        "Merge": ["merge into dev", "`[DONE] + TESTS.md", "remove the worktree"],
+        "Merge": ["merge --no-ff into dev", "status done · TESTS.md", "remove the worktree"],
     }
     extra = {"Implement": "writes, never commits", "Review": "BLOCK / WARN / OK",
              "Test": "runs the criteria", "Document": "docs/System + map"}
