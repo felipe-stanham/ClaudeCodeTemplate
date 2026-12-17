@@ -2,7 +2,7 @@
 
 # ClaudeCodeTemplate map
 
-Version <code>v1.4.1</code>. The template turns Claude Code into a process: the rules live in <code>CLAUDE.md</code>, <b>skills</b> create the work (pitch, task, project), <b>agents</b> build it in the Execution Loop, and <b>hooks</b> stop whatever breaks the rules before it happens. This page is generated from <code>Template/</code> by <code>map/build.py</code>.
+Version <code>v1.4.2</code>. The template turns Claude Code into a process: the rules live in <code>CLAUDE.md</code>, <b>skills</b> create the work (pitch, task, project), <b>agents</b> build it in the Execution Loop, and <b>hooks</b> stop whatever breaks the rules before it happens. This page is generated from <code>Template/</code> by <code>map/build.py</code>.
 
 The full page, with dark mode and an index, is [index.html](index.html): open it in a browser. Legend: accent line: the main path; grey line: a call or trigger; red dashed line: a failure, block or rework; dotted line: optional or passive; box with dark border: template code (skills, agents, hooks); green-grey box: files and branches; light grey box: outside the project; dashed box: optional, or yours.
 

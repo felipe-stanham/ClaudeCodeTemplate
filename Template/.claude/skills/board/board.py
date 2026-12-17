@@ -5,7 +5,7 @@
     python3 .claude/skills/board/board.py ~/a ~/b --open     # several repos
     python3 .claude/skills/board/board.py ~/code --open      # every template repo under a folder
     python3 .claude/skills/board/board.py --watch            # rewrite every 30 s; the open page reloads itself
-    python3 .claude/skills/board/board.py --check            # validate only; exit 1 on any problem
+    python3 .claude/skills/board/board.py --check            # the board as text; exit 1 on any problem
 
 Where each fact comes from:
   status, title, dates   the front-matter of docs/{Pitches,Tasks,Projects}/*.md as committed on `dev`
@@ -635,7 +635,7 @@ def main() -> int:
     ap.add_argument("paths", nargs="*", help="repos, or folders to search for repos that use the template "
                                              "(default: the current repo)")
     ap.add_argument("--open", action="store_true", help="open the page in the browser")
-    ap.add_argument("--check", action="store_true", help="write nothing; exit 1 on unreadable files or contradictions")
+    ap.add_argument("--check", action="store_true", help="write nothing; print the board as text; exit 1 on unreadable files or contradictions")
     ap.add_argument("--watch", type=int, nargs="?", const=30, metavar="SECONDS",
                     help="rewrite the page every SECONDS (default 30); the open page reloads itself")
     ap.add_argument("--out", type=Path, default=None, help=f"where to write the page (default {default_out()})")
@@ -647,6 +647,22 @@ def main() -> int:
         return 1
 
     if args.check:
+        # The board as text first (for a summary), then every problem.
+        multi = len(repos) > 1
+        for r in repos:
+            pend = ", ".join(f"{a} → {b}: {r.pending[b]} commit(s) pending"
+                             for a, b in (("dev", "tst"), ("tst", "main")) if b in r.pending)
+            print(f"{r.name}: {pend or 'no tst/main to compare'}; last fetch: {r.fetched or 'never'}")
+        for key, title, _hint in COLUMNS:
+            cs = sorted((i for r in repos for i in r.items if i["col"] == key), key=sort_key, reverse=True)
+            if not cs:
+                continue
+            print(f"{title} ({len(cs)}):")
+            for i in cs[:PROD_SHOWN if key == "prod" else None]:
+                extra = f" [{i['oq']} open question(s)]" if i["oq"] and key != "input" else ""
+                print(f"  {i['repo'] + ' ' if multi else ''}{i['id']} {i['title']}{extra}")
+            if key == "prod" and len(cs) > PROD_SHOWN:
+                print(f"  … and {len(cs) - PROD_SHOWN} older")
         bad = 0
         for r in repos:
             for n in r.notes:
