@@ -9,6 +9,16 @@ heading per release, matching line 1 of `CLAUDE.md`.
 
 ---
 
+## 1.4.0 — 2026-12-17
+
+- **`board` skill (new):** one read-only page with every pitch, task and project — Shaping, Ready to
+  promote, Needs your input, Ready for coding, In progress, On dev, On tst, In production — plus what
+  is waiting to reach `tst` or `main`, and every contradiction between status, branches, merges and
+  `INDEX.md`. Works across several repos (`board.py ~/code --open`); `--watch` keeps it current.
+- **Status in front-matter:** each `I-`/`T-`/`P-xxxx.md` starts with `id`, `type`, `title`, `status`,
+  `created`, `origin`, `promoted_to`. `template-sync` offers to add it to your existing items.
+- **`git merge --no-ff`** in the Promotion Flow, so every merge stays traceable after its branch is deleted.
+
 ## 1.3.0 — 2026-11-23
 
 - **Worktrees inside the repo**, in `.claude/worktrees/<branch>` (gitignored), instead of a sibling
