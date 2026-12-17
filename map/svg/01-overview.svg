@@ -14,7 +14,7 @@
 <text x="278" y="122" class="fr-t" text-anchor="start" font-size="13.5">Your project</text>
 <rect x="296" y="140" width="270" height="72" rx="4" class="n-store"/>
 <text x="306" y="160" class="ttl m" text-anchor="start" font-size="13.5">CLAUDE.md</text>
-<text x="306" y="177" class="sub" text-anchor="start" font-size="12">the rules · v1.4.0</text>
+<text x="306" y="177" class="sub" text-anchor="start" font-size="12">the rules · v1.4.1</text>
 <text x="306" y="193" class="sub" text-anchor="start" font-size="12">replaced by template-sync</text>
 <rect x="296" y="240" width="270" height="104" rx="4" class="n-store"/>
 <text x="306" y="260" class="ttl" text-anchor="start" font-size="13.5">Project docs</text>

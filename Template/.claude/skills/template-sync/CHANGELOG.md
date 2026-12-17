@@ -9,6 +9,11 @@ heading per release, matching line 1 of `CLAUDE.md`.
 
 ---
 
+## 1.4.1 — 2026-12-17
+
+- **Agents README:** the "When invoked" column now uses the Execution Loop's own step numbers from
+  `CLAUDE.md` (implementer 2 and 5, code-reviewer 3, tester 4, doc-updater 6) instead of counting from 1.
+
 ## 1.4.0 — 2026-12-17
 
 - **`board` skill (new):** one read-only page with every pitch, task and project — Shaping, Ready to
