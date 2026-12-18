@@ -8,8 +8,9 @@
     python3 .claude/skills/board/board.py --check            # the board as text; exit 1 on any problem
 
 Where each fact comes from:
-  status, title, dates   the front-matter of docs/{Pitches,Tasks,Projects}/*.md as committed on `dev`
-                         (git show dev:…), not the working tree: status is updated on dev
+  status, title, owner,  the front-matter of docs/{Pitches,Tasks,Projects}/*.md as committed on `dev`
+  dates                  (git show dev:…), not the working tree: status is updated on dev. An item
+                         without `owner:` shows "no owner" — never filled in from git
   scopes                 the Scope Summary table of P-xxxx.md (Status: [ ], [IN PROGRESS] or [DONE])
   needs your input       items under an "Open Questions" heading
   in development         a task-T-xxxx-* / scope-P-xxxx-N-* branch (local or remote-tracking)
@@ -275,7 +276,8 @@ class Repo:
                 self.unreadable.append((path, why))
                 continue
             item = {"repo": self.name, "id": fid, "type": ftype, "path": path, "status": fm["status"],
-                    "title": fm.get("title") or "(no title)", "created": fm.get("created", ""),
+                    "title": fm.get("title") or "(no title)", "owner": fm.get("owner", ""),
+                    "created": fm.get("created", ""),
                     "origin": fm.get("origin", ""), "promoted_to": fm.get("promoted_to", ""),
                     "oq": open_questions(text) if ftype != "pitch" else 0, "flags": [],
                     "file": str(self.root / path)}
@@ -479,6 +481,7 @@ a{color:inherit}
 .card .t{display:block;font-weight:600;margin:2px 0 4px;text-decoration:none}
 .card .t:hover{text-decoration:underline}
 .card .m{font-size:11.5px;color:var(--ink-3)}.nw{white-space:nowrap}
+.card .o{font-size:12px;color:var(--ink-2);margin-bottom:2px}.card .o.none{color:var(--ink-3);font-style:italic}
 .badge{display:inline-block;font-size:11px;border-radius:3px;padding:0 5px;margin:4px 4px 0 0}
 .b-warn{background:var(--warn-soft);color:var(--warn)}.b-bad{background:var(--bad-soft);color:var(--bad)}
 .scopes{list-style:none;margin:6px 0 0;padding:0;font-size:11.5px;color:var(--ink-2)}
@@ -489,18 +492,23 @@ table{border-collapse:collapse;width:100%;background:var(--raised);font-size:13p
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
 th{background:var(--sunk);font-size:12px}
 .tw{overflow-x:auto;border:1px solid var(--rule);border-radius:6px}
-select{font:inherit;padding:2px 6px;margin-left:6px}
+select{font:inherit;padding:2px 6px;margin-left:6px}label.meta{display:inline-block;margin-top:10px}label.meta+label.meta{margin-left:14px}
 footer{padding:16px max(16px,env(safe-area-inset-left,0px)) 28px;color:var(--ink-3);font-size:12px}
 """.replace("\n", "")
 
+NO_OWNER = "~none"  # value of the owner filter for items without `owner:`
 SCRIPT = """
-(function(){var s=document.getElementById('repo');if(!s)return;
-function f(){var v=s.value;document.querySelectorAll('[data-repo]').forEach(function(e){e.hidden=!!v&&e.dataset.repo!==v});
+(function(){var ss=['repo','owner'].map(function(k){return document.getElementById(k)}).filter(Boolean);if(!ss.length)return;
+function v(k){var s=document.getElementById(k);return s?s.value:''}
+function ok(e){var d=e.dataset,r=v('repo'),o=v('owner');
+if(r&&d.repo!==undefined&&d.repo!==r)return false;
+if(o&&d.owner!==undefined&&d.owner!==(o==='%s'?'':o))return false;return true}
+function f(){document.querySelectorAll('[data-repo],[data-owner]').forEach(function(e){e.hidden=!ok(e)});
 document.querySelectorAll('.col').forEach(function(c){c.querySelector('h3 span').textContent=c.querySelectorAll('.card:not([hidden])').length});
 document.querySelectorAll('[data-group]').forEach(function(g){var n=g.querySelectorAll('[data-repo]:not([hidden])').length;g.hidden=!n;var s=g.querySelector('.n');if(s)s.textContent=n});}
-s.addEventListener('change',function(){try{localStorage.setItem('board-repo',s.value)}catch(e){}f()});
-try{var v=localStorage.getItem('board-repo');if(v!==null&&[].some.call(s.options,function(o){return o.value===v}))s.value=v}catch(e){}f();})();
-"""
+ss.forEach(function(s){var k='board-'+s.id;s.addEventListener('change',function(){try{localStorage.setItem(k,s.value)}catch(e){}f()});
+try{var x=localStorage.getItem(k);if(x!==null&&[].some.call(s.options,function(o){return o.value===x}))s.value=x}catch(e){}});f();})();
+""" % NO_OWNER
 
 
 def e(s) -> str:
@@ -526,8 +534,10 @@ def card(it, multi):
             lines.append(f"<li><span><b>{s['n']}</b> {e(s['name'])}</span><span>{e(where)}</span></li>")
         scopes = f'<ul class="scopes">{"".join(lines)}</ul>'
     repo = f"<span>{e(it['repo'])}</span>" if multi else ""
-    return (f'<div class="card" data-repo="{e(it["repo"])}"><div class="id"><span>{e(it["id"])}</span>{repo}</div>'
-            f'<a class="t" href="{e(url)}">{e(it["title"])}</a><div class="m">'
+    owner = (f'<div class="o">{e(it["owner"])}</div>' if it["owner"] else '<div class="o none">no owner</div>')
+    return (f'<div class="card" data-repo="{e(it["repo"])}" data-owner="{e(it["owner"])}">'
+            f'<div class="id"><span>{e(it["id"])}</span>{repo}</div>'
+            f'<a class="t" href="{e(url)}">{e(it["title"])}</a>{owner}<div class="m">'
             + " · ".join(f'<span class="nw">{e(m)}</span>' for m in meta) + "</div>"
             f"{badges}{scopes}</div>")
 
@@ -552,11 +562,17 @@ def render(repos: list[Repo], notes: list[str], watch: int | None) -> str:
         parts.append(f"last fetch: {e(r.fetched) if r.fetched else 'never'}")
         strips.append(f'<div class="repo" data-repo="{e(r.name)}">' + " · ".join(parts) + "</div>")
 
+    owners = {(i["repo"], i["id"]): i["owner"] for i in items}
+
+    def owner_attr(rn, fid):  # a contradiction follows the owner filter when it names one item
+        key = (rn, re.sub(r"^(P-\d{4})-\d+$", r"\1", fid))
+        return f' data-owner="{e(owners[key])}"' if key in owners else ""
+
     probs = [(r.name, fid, msg) for r in repos for fid, msg in r.problems]
     alert = ""
     if probs:
-        li = "".join(f'<li data-repo="{e(rn)}">{e(rn) + " · " if multi else ""}<code>{e(fid)}</code> — {e(m)}</li>'
-                     for rn, fid, m in probs)
+        li = "".join(f'<li data-repo="{e(rn)}"{owner_attr(rn, fid)}>{e(rn) + " · " if multi else ""}'
+                     f'<code>{e(fid)}</code> — {e(m)}</li>' for rn, fid, m in probs)
         alert = (f'<div class="alert" data-group><h2>Contradictions (<span class="n">{len(probs)}</span>)</h2>'
                  f"<ul>{li}</ul></div>")
     allnotes = notes + [f"{r.name}: {n}" for r in repos for n in r.notes]
@@ -575,12 +591,13 @@ def render(repos: list[Repo], notes: list[str], watch: int | None) -> str:
     closed = sorted((i for i in items if i["col"] == "closed"), key=sort_key, reverse=True)
     closed_html = ""
     if closed:
-        rows = "".join(f'<tr data-repo="{e(i["repo"])}"><td><code>{e(i["id"])}</code></td><td>{e(i["repo"])}</td>'
-                       f'<td><a href="{e(Path(i["file"]).as_uri())}">{e(i["title"])}</a></td><td>{e(i["status"])}'
+        rows = "".join(f'<tr data-repo="{e(i["repo"])}" data-owner="{e(i["owner"])}"><td><code>{e(i["id"])}</code></td>'
+                       f'<td>{e(i["repo"])}</td><td><a href="{e(Path(i["file"]).as_uri())}">{e(i["title"])}</a></td>'
+                       f'<td>{e(i["owner"]) or "—"}</td><td>{e(i["status"])}'
                        f'{" → " + e(i["promoted_to"]) if i["promoted_to"] else ""}</td></tr>' for i in closed)
         closed_html = (f'<details data-group><summary>Closed without code: promoted, archived or superseded '
                        f'(<span class="n">{len(closed)}</span>)</summary><div class="tw"><table><thead><tr><th>ID</th><th>Repo</th><th>Title</th>'
-                       f"<th>Status</th></tr></thead><tbody>{rows}</tbody></table></div></details>")
+                       f"<th>Owner</th><th>Status</th></tr></thead><tbody>{rows}</tbody></table></div></details>")
 
     unread = [(r.name, p, why) for r in repos for p, why in r.unreadable]
     unread_html = ""
@@ -597,6 +614,12 @@ def render(repos: list[Repo], notes: list[str], watch: int | None) -> str:
     if multi:
         opts = '<option value="">all repos</option>' + "".join(f'<option value="{e(r.name)}">{e(r.name)}</option>' for r in repos)
         picker = f'<label class="meta">Repo<select id="repo">{opts}</select></label>'
+    names = sorted({i["owner"] for i in items if i["owner"]}, key=str.lower)
+    if len(names) + any(not i["owner"] for i in items) > 1:  # only when there is something to pick
+        opts = ('<option value="">everyone</option>'
+                + "".join(f'<option value="{e(n)}">{e(n)}</option>' for n in names)
+                + (f'<option value="{NO_OWNER}">no owner</option>' if any(not i["owner"] for i in items) else ""))
+        picker += f'<label class="meta">Owner<select id="owner">{opts}</select></label>'
     refresh = f'<meta http-equiv="refresh" content="{watch}">' if watch else ""
     src = ", ".join(sorted({r.short(r.dev) or "?" for r in repos}))
     return (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
@@ -660,7 +683,7 @@ def main() -> int:
             print(f"{title} ({len(cs)}):")
             for i in cs[:PROD_SHOWN if key == "prod" else None]:
                 extra = f" [{i['oq']} open question(s)]" if i["oq"] and key != "input" else ""
-                print(f"  {i['repo'] + ' ' if multi else ''}{i['id']} {i['title']}{extra}")
+                print(f"  {i['repo'] + ' ' if multi else ''}{i['id']} {i['title']} — {i['owner'] or 'no owner'}{extra}")
             if key == "prod" and len(cs) > PROD_SHOWN:
                 print(f"  … and {len(cs) - PROD_SHOWN} older")
         bad = 0

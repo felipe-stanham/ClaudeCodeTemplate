@@ -3,12 +3,14 @@ id: T-xxxx
 type: task
 title: Task Name
 status: open
+owner: Name Surname
 created: YYYY-MM-DD
 origin:
 promoted_to:
 ---
 <!-- Front-matter: the only place the status lives. One-line `key: value` pairs only.
      status: open → in-progress → done (or promoted / superseded); changed on `dev` by the main session.
+     owner: who answers for the task (default: git config user.name); reassign on `dev`.
      origin: I-xxxx if the task came from a pitch, else empty. promoted_to: P-xxxx if it outgrew a task. -->
 
 # T-xxxx: [Task Name]

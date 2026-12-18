@@ -1,4 +1,4 @@
-<!-- TEMPLATE VERSION: 1.4.2 -->
+<!-- TEMPLATE VERSION: 1.5.0 -->
 <!-- DO NOT EDIT — managed by ClaudeCodeTemplate -->
 <!-- Project-specific instructions go in docs/SYSTEM.md -->
 
@@ -92,6 +92,7 @@ id: T-0012
 type: task
 title: Short name of the work
 status: in-progress
+owner: Jane Doe
 created: 2026-12-15
 origin: I-0004
 promoted_to:
@@ -105,6 +106,7 @@ promoted_to:
 | `project` | `open`, `in-progress`, `done`, `superseded` |
 
 - One-line `key: value` pairs only. Notes ("32/32 PASS", "deployed to tst") go in the body, never in `status`.
+- `owner` is the person who answers for the item. The skill that creates it writes `git config user.name` unless the user names someone else; reassign it on `dev`, like the status. An item without it shows "no owner" on the board — never filled in from git.
 - A project's scopes keep their status in the Status column of its Scope Summary: exactly `[ ]`, `[IN PROGRESS]` or `[DONE]`.
 - The `INDEX.md` entries are a hand-kept view of the same status; they must agree with the front-matter.
 - The `board` skill reads all of this, plus the branches and merges, into one read-only page.

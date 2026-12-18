@@ -261,9 +261,9 @@ On yes, for each listed file:
    | task, project: SUPERSEDED | `superseded` |
 
 2. Show the user one table — file, what it says today, the proposed `status` — and wait for their
-   confirmation; they may correct any row.
-3. Write the block at the top of the file (`id`, `type`, `title` from the H1, `status`, `created` from
-   its Created/Date line, `origin`, `promoted_to`). Remove `**Status:**` from the header; any note that
+   confirmation; they may correct any row, and name an owner for any of them (since 1.5.0).
+3. Write the block at the top of the file (`id`, `type`, `title` from the H1, `status`, `owner` only if
+   the user gave one in step 2 — never guessed, `created` from its Created/Date line, `origin`, `promoted_to`). Remove `**Status:**` from the header; any note that
    was next to it ("32/32 PASS", "deployed to tst") moves into the body. In a `P-xxxx.md`, leave each
    Scope Summary Status cell as exactly `[ ]`, `[IN PROGRESS]` or `[DONE]` (notes move to the scope's
    section) and remove the per-scope `**Status:**` lines.

@@ -9,6 +9,14 @@ heading per release, matching line 1 of `CLAUDE.md`.
 
 ---
 
+## 1.5.0 — 2026-12-17
+
+- **Owner on the board:** work items take an optional `owner:` in their front-matter. The `pitch`, `task`
+  and `spec` skills fill it with `git config user.name` (or whoever you name), and a task or project keeps
+  the owner of the pitch it came from. The board shows the owner on every card ("no owner" when there is
+  none — never guessed from git), adds an Owner filter next to the repo filter, and `--check` lists the
+  owner of each item. Existing items need nothing: add `owner:` on `dev` when you want it to show.
+
 ## 1.4.2 — 2026-12-17
 
 - **`board` skill keeps the page current:** it now starts the board with `--open --watch` in the

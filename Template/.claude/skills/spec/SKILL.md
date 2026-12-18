@@ -236,7 +236,8 @@ The handoff document that Claude Code reads to begin implementation. Always prod
 - Each scope maps to one branch: `scope-P-XXXX-N-<short-description>`, branched from `dev`.
 
 **Status** (read by the `board` skill): the project's lives only in the front-matter — `open`,
-`in-progress`, `done` or `superseded`; `origin:` is the pitch or task it came from, or empty. Each
+`in-progress`, `done` or `superseded`; `origin:` is the pitch or task it came from, or empty; `owner:` the output of `git config user.name`, unless the user names someone else
+(from a pitch or a task, keep its owner unless the user says otherwise). Each
 scope's lives only in the Status column of the Scope Summary, exactly `[ ]`, `[IN PROGRESS]` or
 `[DONE]` — no notes in that cell, and no per-scope Status line.
 
@@ -246,6 +247,7 @@ id: P-XXXX
 type: project
 title: Project Name
 status: open
+owner: Name Surname
 created: YYYY-MM-DD
 origin: I-xxxx
 promoted_to:

@@ -21,7 +21,7 @@ python3 .claude/skills/board/board.py --check            # the board as text; ex
 
 | Fact | Source |
 |---|---|
-| Status, title, created, origin | The front-matter of `docs/{Pitches,Tasks,Projects}/*.md` **as committed on `dev`** (`git show dev:…`; `origin/dev` if there is no local `dev`) — not the working tree |
+| Status, title, owner, created, origin | The front-matter of `docs/{Pitches,Tasks,Projects}/*.md` **as committed on `dev`** (`git show dev:…`; `origin/dev` if there is no local `dev`) — not the working tree |
 | Scopes of a project | The Scope Summary table of `P-xxxx.md`; its Status column holds exactly `[ ]`, `[IN PROGRESS]` or `[DONE]` |
 | Needs your input | Items under an "Open Questions" heading (comments and `*(…)*` placeholders do not count) |
 | In development | A `task-T-xxxx-*` / `scope-P-xxxx-N-*` branch, local or remote-tracking, not merged into `dev` |
@@ -37,6 +37,10 @@ Shaping · Ready to promote · Needs your input · Ready for coding · In progre
 tst) · On tst (waiting for main) · In production. Items closed without code (promoted, archived,
 superseded) are hidden behind a counter. With more than one repo, a filter picks the repo; cards are
 keyed by repo + ID, because `T-0001` exists in every repo.
+
+**Owner:** each card shows its `owner:`, or "no owner" when the front-matter has none (it is never
+taken from git). With more than one owner on the page, an Owner filter narrows the cards, the closed
+items and the contradictions about them; `--check` prints the owner next to each item.
 
 **Contradictions**, listed first: done with no merge on `dev`; open with a branch or a merge;
 in-progress with no branch; a merged branch that still exists; two branches with the same ID; an
@@ -55,6 +59,7 @@ id: T-0012
 type: task
 title: Short name of the work
 status: in-progress
+owner: Jane Doe
 created: 2026-12-15
 origin: I-0004
 promoted_to:
@@ -67,7 +72,8 @@ promoted_to:
 | `task` | `open`, `in-progress`, `done`, `promoted`, `superseded` |
 | `project` | `open`, `in-progress`, `done`, `superseded` |
 
-Only one-line `key: value` pairs (the standard library has no YAML parser). Notes such as test results
+`owner` is optional: the creating skill fills it with `git config user.name`; change it on `dev` to
+reassign. Only one-line `key: value` pairs (the standard library has no YAML parser). Notes such as test results
 or deploy dates go in the body, never in `status`.
 
 ## Steps
@@ -82,7 +88,7 @@ or deploy dates go in the body, never in `status`.
    - No browser (a cloud or SSH session): run it once, without `--open` or `--watch`, and give the user
      the path it prints.
 2. **Summarize** from `python3 .claude/skills/board/board.py <repos> --check`, which prints the same board
-   as text: in a few lines, what needs the user's input, what is ready to promote or to code, what is
+   as text, with each item's owner: in a few lines, what needs the user's input, what is ready to promote or to code, what is
    waiting for `tst` or `main`, and every contradiction. (Its exit code 1 only means there are problems
    to list.)
 3. Offer to fix a contradiction, never fix it from here: statuses and INDEX entries change on `dev`
