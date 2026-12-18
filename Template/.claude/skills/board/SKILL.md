@@ -25,11 +25,15 @@ python3 .claude/skills/board/board.py --check            # the board as text; ex
 | Scopes of a project | The Scope Summary table of `P-xxxx.md`; its Status column holds exactly `[ ]`, `[IN PROGRESS]` or `[DONE]` |
 | Needs your input | Items under an "Open Questions" heading (comments and `*(…)*` placeholders do not count) |
 | In development | A `task-T-xxxx-*` / `scope-P-xxxx-N-*` branch, local or remote-tracking, not merged into `dev` |
-| On `dev` / `tst` / `main` | A merge commit whose subject names that branch, reachable from that branch |
+| On `dev` / `tst` / `main` | A merge commit whose subject names that branch, reachable from that branch. With none, for a `done` task or `[DONE]` scope only: the newest non-merge commit on `dev` whose subject names its ID (`feat(T-0014): …`, `docs(T-0024, T-0025): …`; `P-0006 scope 2` names a scope, and a scope with no commit of its own uses its project's), at the highest branch that contains it |
 | Waiting to deploy | Commits on `dev` not on `tst`, and on `tst` not on `main` (`git rev-list --count`) |
 
 Merges are found by their merge commit, so the Promotion Flow merges with `--no-ff`: a fast-forward
-leaves no trace once the branch is deleted, and the item shows "no merge found".
+leaves no merge commit once the branch is deleted. For items merged that way (projects before 1.4.0),
+the board falls back to the commits that name the item's ID, as in the table above: the card goes to
+that column with a "found by commit, no merge" flag (and `--check` prints it next to the item), and it
+is not a contradiction. Only when no commit names it either does the item show "no merge found".
+A merge commit always wins over the commits.
 
 ## Columns
 
@@ -42,7 +46,7 @@ keyed by repo + ID, because `T-0001` exists in every repo.
 taken from git). With more than one owner on the page, an Owner filter narrows the cards, the closed
 items and the contradictions about them; `--check` prints the owner next to each item.
 
-**Contradictions**, listed first: done with no merge on `dev`; open with a branch or a merge;
+**Contradictions**, listed first: done with no merge (nor commit) on `dev`; open with a branch or a merge;
 in-progress with no branch; a merged branch that still exists; two branches with the same ID; an
 `INDEX.md` entry that disagrees with its file, or names a file that does not exist.
 
