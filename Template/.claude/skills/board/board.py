@@ -14,7 +14,9 @@ Where each fact comes from:
   scopes                 the Scope Summary table of P-xxxx.md (Status: [ ], [IN PROGRESS] or [DONE])
   needs your input       items under an "Open Questions" heading
   in development         a task-T-xxxx-* / scope-P-xxxx-N-* branch (local or remote-tracking)
-  on dev / tst / main    a merge commit whose subject names that branch, reachable from the branch
+  on dev / tst / main    a merge commit whose subject names that branch, reachable from the branch;
+                         for a done item with none (fast-forward merges before 1.4.0), the newest
+                         non-merge commit on dev whose subject names its ID ("found by commit")
 
 Rules: it never guesses (a file without readable front-matter goes to "No readable status" with the
 reason), never fetches (it shows the refs on this machine and when they were last fetched), never
@@ -58,6 +60,9 @@ STAGE_COL = {1: "dev", 2: "tst", 3: "prod"}
 PROD_SHOWN = 12  # newest items shown in "In production"; the rest behind a counter
 
 BRANCH_RE = re.compile(r"(?<![\w-])(?:task-(T-\d{4})|scope-(P-\d{4})-(\d+))(?=[-'\"\s/]|$)")
+ID_RE = re.compile(r"(?<![\w-])([TP]-\d{4})(?![\w-])", re.I)  # an ID named in a commit subject
+SCOPE_RE = re.compile(r"(?<![\w-])scope[ \t]+(\d+)(?!\w)", re.I)
+BY_COMMIT = "found by commit, no merge"
 
 
 # ---------------------------------------------------------------------------- git (read-only)
@@ -229,6 +234,34 @@ class Repo:
                     stage[key] = max(stage.get(key, 0), level)
         return stage
 
+    def commits(self):
+        """key → stage (1 dev, 2 tst, 3 main) of the newest non-merge commit on dev whose subject names it.
+
+        The fallback for items merged by fast-forward (before 1.4.0) whose branch is gone. A subject may
+        name several IDs (`docs(T-0024, T-0025): …`); `scope N` next to a single project ID also names that
+        scope (key P-xxxx-N). A project's own key collects every commit that names it, scope or not.
+        One `git log` per ref, like merges()."""
+        newest: dict[str, str] = {}
+        reach: dict[int, set[str]] = {}
+        for level, ref in ((1, self.dev), (2, self.tst), (3, self.main)):
+            if not ref:
+                continue
+            seen = reach.setdefault(level, set())
+            for line in (git(self.path, "log", "--no-merges", "--format=%H %s", ref) or "").splitlines():
+                sha, _, subject = line.partition(" ")
+                keys = {m.group(1).upper() for m in ID_RE.finditer(subject)}
+                if not keys:
+                    continue
+                seen.add(sha)
+                if level == 1:
+                    projects = [k for k in keys if k[0] == "P"]
+                    sc = SCOPE_RE.search(subject) if len(projects) == 1 else None
+                    if sc:
+                        keys.add(f"{projects[0]}-{int(sc.group(1))}")
+                    for k in keys:
+                        newest.setdefault(k, sha)  # git log lists the newest first
+        return {k: max(lv for lv, shas in reach.items() if sha in shas) for k, sha in newest.items()}
+
     def branches(self):
         """key → {branch name: merged into dev by ancestry}."""
         fmt = "--format=%(refname)"
@@ -262,7 +295,7 @@ class Repo:
                 indexes[FOLDERS[m.group(1).lower()][1]] = p
         blobs = read_blobs(self.path, [f"{self.dev}:{p}" for p, _, _ in docs] +
                            [f"{self.dev}:{p}" for p in indexes.values()])
-        merges, branches = self.merges(), self.branches()
+        merges, branches, commits = self.merges(), self.branches(), self.commits()
 
         for path, fid, ftype in sorted(docs, key=lambda d: d[1]):
             text = blobs.get(f"{self.dev}:{path}", "")
@@ -279,11 +312,11 @@ class Repo:
                     "title": fm.get("title") or "(no title)", "owner": fm.get("owner", ""),
                     "created": fm.get("created", ""),
                     "origin": fm.get("origin", ""), "promoted_to": fm.get("promoted_to", ""),
-                    "oq": open_questions(text) if ftype != "pitch" else 0, "flags": [],
+                    "oq": open_questions(text) if ftype != "pitch" else 0, "flags": [], "hints": [],
                     "file": str(self.root / path)}
             if ftype == "project":
                 item["scopes"] = [{"n": n, "name": name, "state": st, "key": f"{fid}-{n}"} for n, name, st in scopes]
-            self.place(item, merges, branches)
+            self.place(item, merges, branches, commits)
             self.items.append(item)
 
         for ftype, path in sorted(indexes.items()):
@@ -320,7 +353,7 @@ class Repo:
         self.problems.append((fid, msg))
 
     # -- where each card goes, and what contradicts
-    def place(self, it, merges, branches):
+    def place(self, it, merges, branches, commits):
         fid, st = it["id"], it["status"]
         if st in CLOSED:
             it["col"] = "closed"
@@ -340,6 +373,9 @@ class Repo:
 
         if it["type"] == "task":
             stage = merges.get(fid, 0)
+            if st == "done" and not stage and commits.get(fid):
+                stage = commits[fid]  # merged by fast-forward: placed by the commits that name it
+                it["hints"].append(BY_COMMIT)
             if st == "done" and not stage:
                 self.problem(fid, "status is done and no merge commit on dev names its branch")
                 it["flags"].append("no merge found")
@@ -364,12 +400,18 @@ class Repo:
             k = s["key"]
             s["stage"] = merges.get(k, 0)
             s["branch"] = bool(open_br[k])
+            s["by_commit"] = False
+            if s["state"] == "done" and not s["stage"] and (commits.get(k) or commits.get(fid)):
+                s["stage"] = commits.get(k) or commits[fid]  # the scope's commits, else the project's
+                s["by_commit"] = True
             if s["state"] == "done" and not s["stage"]:
                 self.problem(fid, f"scope {s['n']} is [DONE] and no merge commit on dev names its branch")
             if s["state"] == "open" and (s["stage"] or s["branch"]):
                 self.problem(fid, f"scope {s['n']} is [ ] and already has a " + ("merge" if s["stage"] else "branch"))
             if s["state"] == "in-progress" and not s["branch"] and not s["stage"]:
                 self.problem(fid, f"scope {s['n']} is [IN PROGRESS] and there is no branch")
+        if any(s["by_commit"] for s in it["scopes"]):
+            it["hints"].append(BY_COMMIT)
         any_activity = any(s["stage"] or s["branch"] for s in it["scopes"])
         if st == "open" and any_activity:
             self.problem(fid, "status is open and its scopes already have branches or merges")
@@ -517,7 +559,8 @@ def e(s) -> str:
 
 def card(it, multi):
     url = Path(it["file"]).as_uri()
-    badges = "".join(f'<span class="badge b-bad">{e(f)}</span>' for f in it["flags"])
+    badges = "".join(f'<span class="badge b-bad">{e(f)}</span>' for f in it["flags"]) \
+        + "".join(f'<span class="badge b-warn">{e(h)}</span>' for h in it["hints"])
     if it["oq"] and it["col"] != "input":
         badges += f'<span class="badge b-warn">{it["oq"]} open question{"s" if it["oq"] > 1 else ""}</span>'
     meta = [it["type"]] + ([f"created {it['created']}"] if it["created"] else []) \
@@ -531,6 +574,8 @@ def card(it, multi):
         for s in it["scopes"]:
             where = {1: "on dev", 2: "on tst", 3: "in prod"}.get(s["stage"]) or (
                 "branch" if s["branch"] else {"open": "not started", "in-progress": "in progress", "done": "done"}[s["state"]])
+            if s.get("by_commit"):
+                where += " (by commit)"
             lines.append(f"<li><span><b>{s['n']}</b> {e(s['name'])}</span><span>{e(where)}</span></li>")
         scopes = f'<ul class="scopes">{"".join(lines)}</ul>'
     repo = f"<span>{e(it['repo'])}</span>" if multi else ""
@@ -682,7 +727,8 @@ def main() -> int:
                 continue
             print(f"{title} ({len(cs)}):")
             for i in cs[:PROD_SHOWN if key == "prod" else None]:
-                extra = f" [{i['oq']} open question(s)]" if i["oq"] and key != "input" else ""
+                extra = "".join(f" [{f}]" for f in i["flags"] + i["hints"])
+                extra += f" [{i['oq']} open question(s)]" if i["oq"] and key != "input" else ""
                 print(f"  {i['repo'] + ' ' if multi else ''}{i['id']} {i['title']} — {i['owner'] or 'no owner'}{extra}")
             if key == "prod" and len(cs) > PROD_SHOWN:
                 print(f"  … and {len(cs) - PROD_SHOWN} older")

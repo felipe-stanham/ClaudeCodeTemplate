@@ -9,6 +9,15 @@ heading per release, matching line 1 of `CLAUDE.md`.
 
 ---
 
+## 1.5.1 — 2026-12-18
+
+- **Board finds items merged by fast-forward:** work merged before 1.4.0 (fast-forward, branch deleted)
+  no longer piles up in "On dev" as a contradiction. When no merge commit names its branch, a `done` task
+  or `[DONE]` scope is placed by the newest commit on `dev` whose subject names its ID (`feat(T-0014): …`,
+  `docs(T-0024, T-0025): …`, `feat(P-0006 scope 2): …`; a scope with none uses its project's commits), in
+  the highest of dev / tst / main that contains it. The card shows "found by commit, no merge", and
+  `--check` prints it next to the item. Merge commits still win; nothing to do in your project.
+
 ## 1.5.0 — 2026-12-17
 
 - **Owner on the board:** work items take an optional `owner:` in their front-matter. The `pitch`, `task`
